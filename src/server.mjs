@@ -144,13 +144,94 @@ export function createServer() {
           sendJson(res, 400, { error: 'Scan root must be inside EPITAPH_SCAN_ROOT' });
           return;
         }
-        const report = await scanProject(requested, { maxFiles: Number(body.maxFiles) || undefined });
+
+        // Validate options
+        const maxFiles = body.maxFiles !== undefined ? Number(body.maxFiles) : undefined;
+        if (maxFiles !== undefined && (!Number.isInteger(maxFiles) || maxFiles <= 0)) {
+          sendJson(res, 400, { error: 'maxFiles must be a positive integer' });
+          return;
+        }
+
+        const ignore = Array.isArray(body.ignore) ? body.ignore.map(String) : undefined;
+        const entry = Array.isArray(body.entry) ? body.entry.map(String) : undefined;
+        const includeTests = body.includeTests === true;
+
+        const report = await scanProject(requested, {
+          maxFiles: maxFiles || undefined,
+          ignore,
+          entry,
+          includeTests,
+        });
         if (!isValidReport(report)) {
           sendJson(res, 500, { error: 'Scanner produced an invalid report' });
           return;
         }
         latestReport = report;
         sendJson(res, 200, report);
+      } catch (error) {
+        sendJson(res, 400, { error: error.message });
+      }
+      return;
+    }
+
+    if (pathname === '/api/burial' && req.method === 'POST') {
+      if (!isSameOrigin(req)) {
+        sendJson(res, 403, { error: 'Cross-origin requests are not allowed' });
+        return;
+      }
+      if (!String(req.headers['content-type'] ?? '').includes('application/json')) {
+        sendJson(res, 415, { error: 'Expected application/json' });
+        return;
+      }
+      try {
+        const body = await readJsonBody(req, 16 * 1024);
+        const ids = body.ids;
+        if (!Array.isArray(ids)) {
+          sendJson(res, 400, { error: 'ids must be an array' });
+          return;
+        }
+        if (ids.length > 200) {
+          sendJson(res, 400, { error: 'Maximum 200 ids per request' });
+          return;
+        }
+
+        // Resolve ids against latest report only
+        if (!latestReport) {
+          sendJson(res, 400, { error: 'No scan report available; run a scan first' });
+          return;
+        }
+
+        const findingMap = new Map(latestReport.findings.map(f => [f.id, f]));
+        const resolved = [];
+        const unknown = [];
+
+        for (const id of ids) {
+          const finding = findingMap.get(String(id));
+          if (!finding) {
+            unknown.push(id);
+          } else {
+            resolved.push(finding);
+          }
+        }
+
+        if (unknown.length > 0) {
+          sendJson(res, 400, { error: `Unknown finding ids: ${unknown.join(', ')}` });
+          return;
+        }
+
+        // Check medium-confidence acknowledgement
+        const hasUncertain = resolved.some(f => f.confidence === 'medium');
+        if (hasUncertain && !body.acknowledgeUncertain) {
+          sendJson(res, 400, { error: 'Some selected findings are medium confidence. Set acknowledgeUncertain: true to proceed.' });
+          return;
+        }
+
+        const { buildPatch } = await import('./burial.mjs');
+        const { patch, files, skipped } = await buildPatch(latestReport.root, resolved, {
+          acknowledgeUncertain: body.acknowledgeUncertain === true,
+        });
+
+        sendJson(res, 200, { patch, files, skipped });
       } catch (error) {
         sendJson(res, 400, { error: error.message });
       }

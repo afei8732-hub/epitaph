@@ -1,6 +1,11 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   Epitaph — Haunted Atlas UI
+   ════════════════════════════════════════════════════════════════════════════ */
+
 :root {
   --ink: #0a0910;
   --ink-raised: #14111d;
+  --ink-lifted: #1c1828;
   --bone: #e9e3d6;
   --bone-dim: #b7ae9f;
   --moss: #8fb99b;
@@ -37,11 +42,101 @@ body {
   font-family: var(--font-body);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
 }
 
-h1,
-h2,
-h3 {
+/* Fog atmosphere — disabled in plain mode and reduced-motion */
+body:not(.plain)::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(ellipse 100% 60% at 50% 80%, rgba(134, 240, 198, 0.03) 0%, transparent 70%);
+  pointer-events: none;
+  animation: fogDrift 60s ease-in-out infinite alternate;
+  aria-hidden: true;
+  z-index: 0;
+}
+
+/* Vignette */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(ellipse 120% 120% at 50% 50%, transparent 50%, rgba(0, 0, 0, 0.4) 100%);
+  pointer-events: none;
+  aria-hidden: true;
+  z-index: 0;
+}
+
+@keyframes fogDrift {
+  from { transform: translateX(-3%) translateY(0); opacity: 0.6; }
+  to   { transform: translateX( 3%) translateY(-2%); opacity: 1; }
+}
+
+/* Séance mode — dim everything except tombstones */
+body.seance {
+  background:
+    radial-gradient(60rem 50rem at 50% -10%, #0f0a1e 0%, transparent 80%),
+    radial-gradient(40rem 30rem at 90% 100%, #0a150e 0%, transparent 70%),
+    #07060d;
+}
+
+body.seance main > .intake,
+body.seance main > .filters,
+body.seance footer {
+  opacity: 0.35;
+  transition: opacity 0.4s;
+}
+
+body.seance main > .intake:focus-within,
+body.seance main > .filters:focus-within {
+  opacity: 1;
+}
+
+/* Candle element */
+.candle {
+  position: fixed;
+  top: 1.5rem;
+  right: 2rem;
+  pointer-events: none;
+  aria-hidden: true;
+  z-index: 1;
+  display: none;
+}
+
+body.seance:not(.plain) .candle {
+  display: block;
+}
+
+.candle__body {
+  width: 10px;
+  height: 32px;
+  background: linear-gradient(180deg, #f5e6b4, #c8a84b);
+  margin: 0 auto;
+  border-radius: 2px;
+}
+
+.candle__flame {
+  width: 8px;
+  height: 16px;
+  background: radial-gradient(ellipse at 50% 90%, #ff6a00 0%, #ffd166 50%, rgba(255, 255, 255, 0.6) 100%);
+  margin: 0 auto;
+  border-radius: 50% 50% 20% 20%;
+  animation: candleFlicker 3s ease-in-out infinite alternate;
+  filter: blur(0.5px);
+}
+
+@keyframes candleFlicker {
+  0%  { transform: scaleX(1) scaleY(1) translateX(0); opacity: 0.9; }
+  25% { transform: scaleX(0.9) scaleY(1.1) translateX(0.5px); opacity: 1; }
+  50% { transform: scaleX(1.1) scaleY(0.95) translateX(-0.5px); opacity: 0.85; }
+  75% { transform: scaleX(0.95) scaleY(1.05) translateX(0.3px); opacity: 0.95; }
+  100%{ transform: scaleX(1) scaleY(1) translateX(0); opacity: 1; }
+}
+
+/* ── Typography ─────────────────────────────────────────────────────────── */
+
+h1, h2, h3 {
   font-family: var(--font-display);
   font-weight: 600;
   letter-spacing: 0.01em;
@@ -55,9 +150,8 @@ h1 {
   text-transform: uppercase;
 }
 
-h2 {
-  font-size: 1.5rem;
-}
+h2 { font-size: 1.5rem; }
+h3 { font-size: 1.1rem; }
 
 p {
   margin: 0 0 1rem;
@@ -70,8 +164,31 @@ code {
   color: var(--ectoplasm);
 }
 
-a {
-  color: var(--ectoplasm);
+a { color: var(--ectoplasm); }
+
+kbd {
+  display: inline-block;
+  padding: 0.1em 0.4em;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  font-family: var(--font-mono);
+  font-size: 0.8em;
+  color: var(--bone-dim);
+  background: var(--ink-raised);
+}
+
+/* ── Utilities ───────────────────────────────────────────────────────────── */
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 .skip-link {
@@ -82,6 +199,7 @@ a {
   color: var(--ink);
   padding: 0.5rem 0.9rem;
   z-index: 10;
+  font-weight: 600;
 }
 
 .skip-link:focus {
@@ -89,11 +207,22 @@ a {
   top: 0.75rem;
 }
 
+/* ── Focus ring ──────────────────────────────────────────────────────────── */
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* ── Layout ──────────────────────────────────────────────────────────────── */
+
 .masthead,
 main,
 footer {
   width: min(100% - 2.5rem, var(--maxw));
   margin-inline: auto;
+  position: relative;
+  z-index: 1;
 }
 
 .masthead {
@@ -125,6 +254,13 @@ footer {
   color: var(--bone-dim);
 }
 
+.masthead-controls {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
 .status {
   margin: 0;
   font-family: var(--font-mono);
@@ -134,18 +270,55 @@ footer {
   color: var(--moss);
 }
 
-.status[data-tone="error"] {
-  color: var(--ember);
+.status[data-tone="error"] { color: var(--ember); }
+.status[data-tone="idle"]  { color: var(--bone-dim); }
+
+/* ── Buttons ─────────────────────────────────────────────────────────────── */
+
+button, .btn-ghost {
+  padding: 0.72rem 1.1rem;
+  border: 1px solid var(--moss);
+  border-radius: var(--radius);
+  background: linear-gradient(180deg, #1c2a24, #131c18);
+  color: var(--bone);
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
 }
+
+button:hover:not(:disabled), .btn-ghost:hover {
+  border-color: var(--ectoplasm);
+  color: var(--ectoplasm);
+}
+
+button:disabled {
+  cursor: progress;
+  opacity: 0.6;
+}
+
+.btn-ghost {
+  background: transparent;
+  border-color: var(--rule);
+  color: var(--bone-dim);
+  padding: 0.5rem 0.75rem;
+}
+
+.btn-ghost[aria-pressed="true"] {
+  border-color: var(--ectoplasm);
+  color: var(--ectoplasm);
+  background: rgba(134, 240, 198, 0.08);
+}
+
+/* ── Intake / scan form ──────────────────────────────────────────────────── */
 
 .intake {
   padding: 2.5rem 0;
   border-bottom: 1px solid var(--rule);
 }
 
-.intake p {
-  max-width: 58ch;
-}
+.intake p { max-width: 58ch; }
 
 .intake-form {
   display: flex;
@@ -175,39 +348,81 @@ footer {
   font-size: 0.9rem;
 }
 
-.intake-form input:focus-visible,
-button:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
-}
-
-button {
-  padding: 0.72rem 1.1rem;
-  border: 1px solid var(--moss);
-  border-radius: var(--radius);
-  background: linear-gradient(180deg, #1c2a24, #131c18);
-  color: var(--bone);
-  font-family: var(--font-mono);
-  font-size: 0.82rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  cursor: pointer;
-}
-
-button:hover:not(:disabled) {
-  border-color: var(--ectoplasm);
-  color: var(--ectoplasm);
-}
-
-button:disabled {
-  cursor: progress;
-  opacity: 0.6;
-}
-
 .hint {
   font-size: 0.88rem;
   color: #8f8779;
 }
+
+/* ── Filter bar ──────────────────────────────────────────────────────────── */
+
+.filters {
+  padding: 1.25rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.filters__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+}
+
+.filters__search {
+  flex: 1 1 18rem;
+  padding: 0.65rem 0.85rem;
+  background: var(--ink-raised);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  color: var(--bone);
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+}
+
+.filters__search::placeholder { color: var(--bone-dim); opacity: 0.6; }
+
+.kind-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.kind-chip {
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--bone-dim);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.kind-chip--active,
+.kind-chip[aria-pressed="true"] {
+  border-color: var(--ectoplasm);
+  color: var(--ectoplasm);
+  background: rgba(134, 240, 198, 0.08);
+}
+
+.filters__uncertain {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.84rem;
+  color: var(--ember);
+  cursor: pointer;
+}
+
+.filters__meta {
+  margin-top: 0.5rem;
+  font-size: 0.8rem;
+  color: var(--bone-dim);
+  font-family: var(--font-mono);
+}
+
+/* ── Graveyard ───────────────────────────────────────────────────────────── */
 
 .graveyard {
   padding: 2.5rem 0 3rem;
@@ -243,9 +458,193 @@ button:disabled {
   color: var(--bone);
 }
 
+/* ── File groups ─────────────────────────────────────────────────────────── */
+
+.file-group {
+  margin-bottom: 2rem;
+}
+
+.file-group__heading {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid var(--rule);
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  color: var(--bone-dim);
+  font-weight: 400;
+}
+
+.file-group__path { color: var(--ectoplasm); }
+.file-group__count { font-size: 0.72rem; color: var(--bone-dim); }
+
+.file-group__row {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: 1rem;
+}
+
+/* ── Tombstone ───────────────────────────────────────────────────────────── */
+
+.tombstone {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: var(--ink-raised);
+  border: 1px solid var(--rule);
+  border-radius: 50% 50% var(--radius) var(--radius) / 28% 28% var(--radius) var(--radius);
+  padding: 1rem 0.75rem 0.75rem;
+  min-height: var(--stone-h, 120px);
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+  user-select: none;
+}
+
+.tombstone:hover {
+  transform: translateY(-2px);
+  border-color: var(--bone-dim);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+}
+
+.tombstone:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Rise animation (disabled in plain/reduced-motion) */
+body:not(.plain) .tombstone {
+  animation: stoneRise 0.4s ease both;
+}
+
+@keyframes stoneRise {
+  from { transform: translateY(12px); opacity: 0; }
+  to   { transform: translateY(0);    opacity: 1; }
+}
+
+.tombstone__stone {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  margin-bottom: 0.5rem;
+  color: var(--grave);
+  font-size: 1.2rem;
+}
+
+/* Kind-specific stone colours */
+.kind--export .tombstone__stone { color: var(--bone-dim); }
+.kind--orphan .tombstone__stone { color: var(--ember); }
+.kind--dep    .tombstone__stone { color: var(--moss); }
+
+.tombstone__glyph {
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.tombstone__body {
+  width: 100%;
+  text-align: center;
+}
+
+.tombstone__kind-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  margin-bottom: 0.25rem;
+}
+
+.tombstone__kind-label {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--bone-dim);
+}
+
+.tombstone__badge {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  padding: 0.1em 0.4em;
+  border-radius: 3px;
+  background: var(--ember);
+  color: var(--ink);
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.tombstone__symbol {
+  margin: 0 0 0.2rem;
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--bone);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tombstone__path {
+  margin: 0 0 0.4rem;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  color: var(--bone-dim);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tombstone__dir { opacity: 0.6; }
+
+.tombstone__epitaph {
+  margin: 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 0.75rem;
+  color: var(--bone-dim);
+  line-height: 1.4;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+}
+
+.tombstone__select {
+  position: absolute;
+  top: 0.4rem;
+  right: 0.4rem;
+}
+
+.tombstone__checkbox {
+  width: 1rem;
+  height: 1rem;
+  accent-color: var(--ectoplasm);
+  cursor: pointer;
+}
+
+/* Soil mound at the base */
+.tombstone::after {
+  content: '';
+  position: absolute;
+  bottom: -6px;
+  left: 10%;
+  width: 80%;
+  height: 6px;
+  background: linear-gradient(180deg, #2a2534, transparent);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+/* ── Empty / loading states ──────────────────────────────────────────────── */
+
 .plots {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
   gap: 1.25rem;
 }
 
@@ -257,7 +656,7 @@ button:disabled {
   padding: 3.5rem 1rem;
   border: 1px dashed var(--rule);
   border-radius: var(--radius);
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.015), transparent);
+  background: linear-gradient(180deg, rgba(255,255,255,0.015), transparent);
   text-align: center;
 }
 
@@ -267,16 +666,17 @@ button:disabled {
   filter: drop-shadow(0 0 1.2rem rgba(134, 240, 198, 0.08));
 }
 
-.empty-state h3 {
-  margin: 0;
-  font-size: 1.2rem;
-  color: var(--bone);
+.empty-state h3 { margin: 0; font-size: 1.2rem; color: var(--bone); }
+.empty-state p  { margin: 0; font-size: 0.9rem; }
+
+/* Show more button */
+.show-more {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 1rem;
 }
 
-.empty-state p {
-  margin: 0;
-  font-size: 0.9rem;
-}
+/* ── Warnings ────────────────────────────────────────────────────────────── */
 
 .warnings {
   margin: 1.5rem 0 0;
@@ -286,29 +686,283 @@ button:disabled {
   font-size: 0.8rem;
 }
 
-.warnings:empty {
-  display: none;
+.warnings:empty { display: none; }
+
+/* ── Burial toolbar ──────────────────────────────────────────────────────── */
+
+.burial-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  margin-bottom: 1rem;
+  background: var(--ink-lifted);
+  border: 1px solid var(--ember);
+  border-radius: var(--radius);
 }
+
+.burial-toolbar__count {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  color: var(--ember);
+  margin-right: auto;
+}
+
+.burial-toolbar__btn {
+  padding: 0.5rem 0.9rem;
+  font-size: 0.78rem;
+}
+
+.burial-toolbar__btn--secondary {
+  background: transparent;
+  border-color: var(--rule);
+  color: var(--bone-dim);
+}
+
+/* ── Detail dialog / burial preview ─────────────────────────────────────── */
+
+.detail-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(7, 6, 13, 0.75);
+  z-index: 100;
+  backdrop-filter: blur(2px);
+}
+
+.detail-dialog {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 101;
+  width: min(90vw, 42rem);
+  max-height: 85vh;
+  overflow-y: auto;
+  background: var(--ink-lifted);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  padding: 2rem;
+  box-shadow: 0 8px 48px rgba(0, 0, 0, 0.6);
+}
+
+.detail-dialog__close {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  font-size: 1.1rem;
+  line-height: 1;
+  border-color: var(--rule);
+  background: transparent;
+  color: var(--bone-dim);
+}
+
+.detail-dialog__title {
+  font-size: 1.4rem;
+  margin-bottom: 1rem;
+  padding-right: 2.5rem;
+  font-family: var(--font-display);
+  color: var(--bone);
+  word-break: break-all;
+}
+
+.detail-dialog__meta {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.3rem 1rem;
+  margin-bottom: 1rem;
+}
+
+.detail-dialog__meta dt {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--bone-dim);
+}
+
+.detail-dialog__meta dd {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  word-break: break-all;
+  color: var(--bone);
+}
+
+.detail-dialog__cause {
+  margin-bottom: 0.75rem;
+  font-size: 0.88rem;
+  color: var(--bone-dim);
+}
+
+.detail-dialog__epitaph {
+  margin: 0 0 1rem;
+  padding: 0.75rem 1rem;
+  border-left: 2px solid var(--moss);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 0.9rem;
+  color: var(--bone-dim);
+  background: rgba(255, 255, 255, 0.02);
+  border-radius: 0 var(--radius) var(--radius) 0;
+}
+
+.detail-dialog__copies {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.detail-dialog__copy-btn {
+  font-size: 0.75rem;
+  padding: 0.4rem 0.75rem;
+}
+
+.detail-dialog__id {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: #6b6478;
+  margin: 0;
+}
+
+/* Burial dialog */
+.burial-dialog .burial-dialog__disclaimer {
+  padding: 0.5rem 0.75rem;
+  margin-bottom: 1rem;
+  border: 1px solid var(--ember);
+  border-radius: var(--radius);
+  font-size: 0.84rem;
+  color: var(--ember);
+  background: rgba(255, 138, 76, 0.07);
+}
+
+.burial-dialog__patch {
+  max-height: 40vh;
+  overflow: auto;
+  padding: 0.75rem;
+  background: var(--ink);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--bone-dim);
+  white-space: pre;
+  margin-bottom: 1rem;
+}
+
+.burial-dialog__files {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--ectoplasm);
+  margin-bottom: 0.75rem;
+}
+
+.burial-dialog__skipped {
+  font-size: 0.78rem;
+  color: var(--ember);
+  margin-top: 0.5rem;
+}
+
+/* ── Overlay panels (help, about) ────────────────────────────────────────── */
+
+.overlay-panel {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 200;
+  width: min(90vw, 36rem);
+  max-height: 80vh;
+  overflow-y: auto;
+  background: var(--ink-lifted);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  padding: 2rem;
+  box-shadow: 0 8px 48px rgba(0, 0, 0, 0.6);
+}
+
+.overlay-panel[hidden] { display: none; }
+
+.overlay-panel h2 {
+  margin-bottom: 1.25rem;
+}
+
+.overlay-panel__close {
+  margin-top: 1.25rem;
+}
+
+.keymap {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.5rem 1.25rem;
+}
+
+.keymap dt { font-family: var(--font-mono); }
+.keymap dd { margin: 0; color: var(--bone-dim); }
+
+/* ── Footer ──────────────────────────────────────────────────────────────── */
 
 footer {
   padding: 1.5rem 0 3rem;
   border-top: 1px solid var(--rule);
   font-size: 0.82rem;
+  position: relative;
+  z-index: 1;
 }
 
-footer p {
-  margin: 0 0 0.35rem;
-  color: #8f8779;
+footer p { margin: 0 0 0.35rem; color: #8f8779; }
+
+/* ── High-contrast mode ──────────────────────────────────────────────────── */
+
+@media (prefers-contrast: more) {
+  :root {
+    --bone: #ffffff;
+    --bone-dim: #cccccc;
+    --ink: #000000;
+    --ink-raised: #111111;
+    --ink-lifted: #1a1a1a;
+    --rule: #444444;
+    --moss: #00cc66;
+    --ember: #ff6600;
+    --ectoplasm: #00ffcc;
+    --focus: #ffff00;
+  }
+  .tombstone__epitaph, p { color: var(--bone); }
+  .detail-dialog { background: var(--ink); }
 }
+
+/* ── Responsive ──────────────────────────────────────────────────────────── */
 
 @media (max-width: 640px) {
-  .summary {
-    gap: 1.1rem;
-  }
-  .summary dd {
-    font-size: 1.3rem;
-  }
+  .summary { gap: 1.1rem; }
+  .summary dd { font-size: 1.3rem; }
+  .file-group__row { grid-template-columns: 1fr; }
+  .detail-dialog { padding: 1.25rem; }
+  .masthead-controls { gap: 0.3rem; }
+  .btn-ghost { font-size: 0.72rem; padding: 0.4rem 0.5rem; }
 }
+
+@media (min-width: 641px) and (max-width: 1024px) {
+  .file-group__row { grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); }
+}
+
+/* ── Plain mode — remove all atmosphere ─────────────────────────────────── */
+
+.plain body::before,
+.plain body::after,
+.plain .candle,
+html.plain body::before,
+html.plain body::after {
+  display: none !important;
+}
+
+.plain .tombstone { animation: none !important; }
+.plain .candle__flame { animation: none !important; }
+
+/* ── Reduced motion ──────────────────────────────────────────────────────── */
 
 @media (prefers-reduced-motion: reduce) {
   *,

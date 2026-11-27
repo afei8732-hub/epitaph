@@ -6,7 +6,7 @@
     <meta name="color-scheme" content="dark" />
     <meta
       name="description"
-      content="Epitaph is a dead-code seance: it finds unreferenced exports and orphan modules, then lays them to rest. Local-first, read-only."
+      content="Epitaph is a dead-code séance: it finds unreferenced exports and orphan modules, then lays them to rest. Local-first, read-only."
     />
     <title>Epitaph — a dead-code séance</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -15,6 +15,9 @@
   </head>
   <body>
     <a class="skip-link" href="#graveyard">Skip to the graveyard</a>
+
+    <!-- Polite live region for screen-reader announcements -->
+    <div id="live-region" role="status" aria-live="polite" aria-atomic="true" class="sr-only"></div>
 
     <header class="masthead">
       <div class="brand">
@@ -27,8 +30,21 @@
           <p class="tagline">Every dead export deserves a proper funeral.</p>
         </div>
       </div>
-      <p class="status" id="status" role="status" aria-live="polite">Waking the groundskeeper…</p>
+      <div class="masthead-controls">
+        <button type="button" id="seance-toggle" class="btn-ghost" aria-pressed="false" title="Toggle séance mode (s)">
+          <span aria-hidden="true">🕯</span> Séance
+        </button>
+        <button type="button" id="help-btn" class="btn-ghost" aria-label="Keyboard shortcuts">?</button>
+        <button type="button" id="about-btn" class="btn-ghost" aria-label="About Epitaph">About</button>
+        <p class="status" id="status" role="status" aria-live="polite">Waking the groundskeeper…</p>
+      </div>
     </header>
+
+    <!-- Atmospheric elements: fog, candle, vignette — all hidden from a11y tree -->
+    <div class="candle" aria-hidden="true">
+      <div class="candle__flame"></div>
+      <div class="candle__body"></div>
+    </div>
 
     <main>
       <section class="intake" aria-labelledby="intake-title">
@@ -39,14 +55,46 @@
         </p>
         <form class="intake-form" id="scan-form">
           <label for="scan-root">Repository path</label>
-          <input id="scan-root" name="root" value="fixtures/haunted-sample" spellcheck="false" />
+          <input id="scan-root" name="root" value="fixtures/haunted-sample" spellcheck="false"
+            aria-describedby="scan-hint" autocomplete="off" />
           <button type="submit" id="scan-button">Hold the séance</button>
         </form>
-        <p class="hint">
-          Scaffold build: the analysis engine is specified in
-          <code>.kiro/specs/graveyard-engine/</code> and implemented by Kiro from
-          <code>tasks.md</code>. Until then the graveyard is legitimately empty.
+        <p class="hint" id="scan-hint">
+          Relative paths are resolved from the server root. The scanner is read-only.
         </p>
+      </section>
+
+      <!-- Filter bar -->
+      <section class="filters" id="filters" aria-label="Filter findings">
+        <div class="filters__row">
+          <label for="search-input" class="sr-only">Search findings</label>
+          <input
+            id="search-input"
+            type="search"
+            class="filters__search"
+            placeholder="Search symbol, file, epitaph… (press / to focus)"
+            aria-label="Search findings"
+            autocomplete="off"
+          />
+          <div class="kind-chips" id="kind-chips" role="group" aria-label="Filter by kind">
+            <button type="button" class="kind-chip" data-kind="unreferenced-export" aria-pressed="false">
+              Unreferenced exports
+            </button>
+            <button type="button" class="kind-chip" data-kind="orphan-module" aria-pressed="false">
+              Orphan modules
+            </button>
+            <button type="button" class="kind-chip" data-kind="unused-dependency" aria-pressed="false">
+              Unused deps
+            </button>
+          </div>
+          <label class="filters__uncertain">
+            <input type="checkbox" id="uncertain-toggle" />
+            Uncertain only
+          </label>
+        </div>
+        <div class="filters__meta">
+          <span id="result-count" role="status" aria-live="polite" aria-label="Result count"></span>
+        </div>
       </section>
 
       <section class="graveyard" id="graveyard" aria-labelledby="graveyard-title">
@@ -58,6 +106,10 @@
             <div><dt>Graveyard score</dt><dd id="stat-score">—</dd></div>
           </dl>
         </div>
+
+        <!-- Burial toolbar (shown when items are selected) -->
+        <div id="burial-toolbar" role="toolbar" aria-label="Burial selection"></div>
+
         <div class="plots" id="plots">
           <article class="empty-state">
             <svg viewBox="0 0 120 150" aria-hidden="true" focusable="false" class="empty-tomb">
@@ -79,5 +131,33 @@
       </p>
       <p>MIT licensed · built with Kiro for Kiroween 2026</p>
     </footer>
+
+    <!-- Help panel -->
+    <section id="help-panel" class="overlay-panel" hidden aria-label="Keyboard shortcuts" aria-hidden="true">
+      <h2>Keyboard map</h2>
+      <dl class="keymap">
+        <dt><kbd>/</kbd></dt><dd>Focus search</dd>
+        <dt><kbd>j</kbd> / <kbd>k</kbd></dt><dd>Next / previous tombstone</dd>
+        <dt><kbd>Enter</kbd> / <kbd>Space</kbd></dt><dd>Open detail</dd>
+        <dt><kbd>Esc</kbd></dt><dd>Close dialog / clear search</dd>
+        <dt><kbd>s</kbd></dt><dd>Toggle séance mode</dd>
+        <dt><kbd>?</kbd></dt><dd>Toggle this panel</dd>
+      </dl>
+      <button type="button" class="overlay-panel__close" onclick="document.getElementById('help-panel').hidden=true;document.getElementById('help-panel').setAttribute('aria-hidden','true')">Close</button>
+    </section>
+
+    <!-- About panel -->
+    <section id="about-panel" class="overlay-panel" hidden aria-label="About Epitaph" aria-hidden="true">
+      <h2>About this graveyard</h2>
+      <p>Epitaph reads your TypeScript/JavaScript source tree, finds code nobody imports,
+         and lays each dead symbol out as a tombstone with a deterministic epitaph.</p>
+      <p>It is <strong>read-only</strong> and <strong>local-only</strong>. No files are
+         modified. No data leaves your machine. No account required. No telemetry.</p>
+      <p>The burial plan is a reviewable patch you apply manually with <code>git apply</code>.</p>
+      <p>Epitaphs are deterministic: same finding ID always produces the same text,
+         generated by a seeded PRNG from a FNV-1a hash — no LLM, no network calls.</p>
+      <p>MIT licensed · <a href="https://github.com/kiroween/epitaph">GitHub</a></p>
+      <button type="button" class="overlay-panel__close" onclick="document.getElementById('about-panel').hidden=true;document.getElementById('about-panel').setAttribute('aria-hidden','true')">Close</button>
+    </section>
   </body>
 </html>
