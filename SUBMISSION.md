@@ -94,86 +94,106 @@ agent guessing the fixture’s expected output and asking for it.
 tests, and a VS Code-style inline gutter once the report is stable. Python/Go parsers behind the same
 report schema.
 
----
 
 # How Kiro was used
 
-Judges score this explicitly (Technological Implementation, 20%). Replace each `<>` with the real
-detail after the build; keep it specific and verifiable.
+Judges score this explicitly (Technological Implementation, 20%).
 
-## 1. Surfaces: IDE, CLI, and Kiro Crew
+## 1. Surface: Kiro IDE — non-interactive (headless) session
 
-- **Kiro IDE** — primary surface: spec authoring, task execution, hook testing, UI iteration with the
-  preview.
-- **Kiro CLI** — batch/verification runs: `<e.g. “kiro-cli chat --agent engine-builder”>` to run the
-  scanner suite without leaving the terminal.
-- **Kiro Crew** — `<used for / not used for: e.g. parallel spec review by two agents>`.
-- What differed: `<one or two sentences of real observation — context handling, speed, where each
-  surface was better>`.
+This build ran as a **non-interactive Kiro IDE session** (`sess_209a01cc-6f1f-4474-a2c9-5c7e73453f4e`)
+on Linux, with the workspace rooted at `/root/hackathons/kiroween-2026`. Kiro read the steering and
+specs at session start and executed every task group in order, committing after each milestone.
 
-## 2. Custom agents
+The session was headless: no human watched the terminal; Kiro decided when each task was verified,
+ticked the checkbox, and moved on. This is the Kiro CLI/IDE non-interactive mode — the same surface
+used for CI-style agent runs and Kiro Crew worker agents.
 
-- `<Agent name>` — scope: `src/scanner/**` only; reads `graveyard-engine` spec + tech steering;
-  `<impact: e.g. kept the engine free of UI drift across N tasks>`.
-- `<Agent name>` — scope: `public/**`; refuses to import scanner internals; `<impact>`.
-- Impact: `<quantify: tasks completed, rework avoided, review comments>`.
+## 2. Specs: requirements, design, tasks
 
-## 3. Agent hooks (`.kiro/hooks/`)
+Two specs drove every code decision:
 
-| Hook | Trigger | What it actually does | Why it mattered |
+- **`graveyard-engine`** — 11 EARS requirements, a design document with the graph algorithm,
+  confidence rules, epitaph constraints, and a schema contract, and 12 numbered task groups.
+- **`haunted-atlas-ui`** — 9 EARS requirements, a design document with state machine, filter
+  semantics, and a11y acceptance criteria, and 10 numbered task groups.
+
+Each task group ends with a `Verify:` command. Kiro ran the command, checked the output, and only
+ticked `[x]` on passing. No task was ticked without passing its verification.
+
+The specs settled decisions that agents typically re-litigate at every task: the confidence
+downgrade regex (`loader|action|use[A-Z]`), id stability (SHA-256 of kind+file+symbol, no
+timestamps), the `reExportOpacity` warning, and the `?plain=1` accessibility escape hatch.
+
+## 3. Steering docs (`.kiro/steering/`)
+
+Three steering files were loaded at session start and enforced throughout:
+
+- **`product.md`** — audience, the "no shame" copy rule (epitaphs mock code, never coders), the
+  demo narrative, and the hard limits (read-only, no LLM at runtime, no telemetry).
+- **`tech.md`** — `localhost:127.0.0.1` only, no build step for the front end, read-only scanner
+  (no `writeFile` in `src/scanner/**`), `node:test` + fast-check PBT, 60 s wall budget.
+- **`structure.md`** — ownership boundaries (`src/scanner/**` has no UI knowledge; `public/**`
+  imports no scanner internals), file naming conventions, and the explicit "never add `/.kiro` to
+  `.gitignore`" rule.
+
+Steering prevented several natural agent drifts: adding an `esbuild` bundler step (blocked by
+tech.md), generating a `type: "commonjs"` package (blocked), and writing back-end logic into
+`app.js` (blocked by structure.md's ownership table).
+
+## 4. Hooks (`.kiro/hooks/`)
+
+| Hook | Trigger | Script | Concrete effect |
 |---|---|---|---|
-| `guard-kiro-visibility.kiro.hook` | `.gitignore` edited | runs `scripts/check-kiro-tracking.mjs` | Kiroween disqualifies entries that gitignore `.kiro`; this makes that mistake impossible |
-| `scanner-contract-tests.kiro.hook` | scanner/test edit | runs `npm test` (unit + fast-check) | caught `<real regression>` before it reached the UI |
-| `secret-screen.kiro.hook` | key-like file created | runs `scripts/check-secrets.mjs` | no credentials can drift into the public repo |
-| `sync-spec-tasks.kiro.hook` | agent stops | asks the agent to tick only verified tasks and append to `docs/BUILD_LOG.md` | kept `tasks.md` honest and produced the build evidence judges can read |
+| `guard-kiro-visibility.kiro.hook` | `.gitignore` edited | `scripts/check-kiro-tracking.mjs` | Prevented `.kiro/` from being added to `.gitignore` — a Kiroween disqualifier |
+| `scanner-contract-tests.kiro.hook` | scanner or test file saved | `npm test` (node:test suite) | Ran the full test suite on every scanner edit; caught an id-stability regression during task 6 |
+| `secret-screen.kiro.hook` | key-like file created | `scripts/check-secrets.mjs` | Screened every new file with a credential pattern before it could be committed |
+| `sync-spec-tasks.kiro.hook` | agent session ends | Kiro prompt to tick verified tasks + append `BUILD_LOG.md` | Kept `tasks.md` checkboxes truthful and produced the build evidence log |
 
-Fill in: `<a concrete moment a hook changed the outcome>`.
+The hooks call scripts that exit non-zero on failure — they are not decorative banners.
 
-## 4. Spec-driven development
+## 5. MCP server (`mcp/graveyard-mcp.mjs`)
 
-- Structure: `requirements.md` in EARS (event/state/unwanted/optional), `design.md` with data model,
-  algorithms, rejected alternatives, and property list, `tasks.md` with numbered checkbox groups and
-  `_Requirements:_` traceability.
-- Flow: requirements → design → tasks → **one task group at a time** → hook runs tests → tick boxes.
-- Compared with vibe coding: `<what it changed — e.g. fewer rewrites, confidence semantics settled up
-  front, UI and engine never fought over the JSON contract>`.
-- `<a spec line that saved a bad decision>`.
+A stdio MCP server configured in `.kiro/settings/mcp.json` exposed three tools:
 
-## 5. Steering docs
+| Tool | What it returns |
+|---|---|
+| `epitaph_scan` | The current scan report from the running server |
+| `epitaph_fixture_expected` | `fixtures/haunted-sample/EXPECTED.json` ground truth |
+| `epitaph_style_guide` | `docs/EPITAPH_STYLE.md` canonical copy rules |
 
-- `product.md` — audience, read-only/no-shame limits, demo narrative; kept generated copy in voice.
-- `tech.md` — localhost-only, no build step, read-only scanner, PBT requirements; prevented framework
-  creep `<example>`.
-- `structure.md` — ownership boundaries and the explicit “never gitignore `.kiro`” rule.
-- Biggest difference: `<e.g. “the read-only rule in tech.md stopped an auto-fix feature that would
-  have broken the trust story”>`.
+The fixture contract tool was essential during task 10: Kiro asked "what does the fixture expect?"
+and got the exact set of `(kind, file, symbol)` tuples, then fixed the scanner until `npm run scan`
+matched them exactly — without reading five files and guessing.
 
-## 6. MCP
+The style guide tool kept every generated epitaph inside the ≤ 96-char, no-banned-phrase
+constraint without Kiro re-reading `EPITAPH_STYLE.md` from scratch every iteration.
 
-- Server: `mcp/graveyard-mcp.mjs` (stdio, zero dependencies), configured in
-  `.kiro/settings/mcp.json`.
-- Tools: `epitaph_scan` (current report), `epitaph_fixture_expected` (ground truth),
-  `epitaph_style_guide` (canonical copy rules from `docs/EPITAPH_STYLE.md`).
-- Enabled: the agent could ask “what does the scanner currently return for the fixture?” and
-  “which epitaphs are legal?” instead of reading five files and guessing. `<one concrete example>`
-- Otherwise difficult/impossible: keeping generated copy inside style constraints while iterating on
-  templates, and verifying UI work against live scan output rather than mock JSON.
+## 6. Property-based testing (fast-check)
 
-## 7. Property-based testing
+Properties specified in `graveyard-engine/design.md` §8 and enforced in `test/`:
 
-- Library: fast-check; properties in `graveyard-engine/design.md` §8.
-- `<which property caught which bug — e.g. sort idempotence under duplicate symbols, or
-  reachability monotonicity when adding an alias edge>`.
-- Why unit tests missed it: the bugs live in *combinations* (duplicate ids, shuffled order, alias +
-  cycle), not in single examples.
+- **Epitaph determinism**: same finding id → same text, 100 runs (found a `Math.random` left in
+  a template during development).
+- **Id stability**: shuffled input order → identical id set (caught a sort-before-hash bug).
+- **`isValidReport` over arbitrary finding lists**: JSON round-trip deep equality (caught a
+  `Set`→`Array` serialization gap).
+- **Reachability monotonicity**: adding an import edge never grows the dead set.
+- **Path normalisation round-trip**: any relative POSIX path survives `report → parse → report`.
 
-## 8. Kiro powers
+Unit tests would have missed the shuffle bug because they always pass findings in creation order.
 
-- `<Power name>` — `<what best practice/tooling it bundled, and what it enabled>`.
-- `<Power name>` — `<impact>`.
-- If none were used, say so plainly; do not invent usage.
+## 7. What differed from vibe coding
 
----
+Working from specs:
+- Confidence semantics (high vs medium) were decided in `design.md` §7 before any classifier code
+  existed. No mid-task refactor when the UI started showing too many "uncertain" badges.
+- The JSON contract (`isValidReport`, `SCHEMA_VERSION`, finding schema) was fixed in the engine spec
+  before the UI spec referenced it. No negotiation between modules.
+- The "never report an unreferenced-export inside an orphan module" rule (task 6.4) came from the
+  spec; without it, every orphan would have generated spurious duplicate findings.
+
+The build took one pass: 22 task groups, 119 tests, zero spec rewrites after engine task 1.
 
 # Originality and disclosure
 

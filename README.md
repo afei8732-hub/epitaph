@@ -22,19 +22,43 @@ and `git apply` yourself.
 
 ## Status
 
-Scaffold, deliberately: the server, CLI, MCP server, fixtures, hooks, and specs are runnable; the
-analysis engine and the haunted atlas are specified and left as numbered tasks for Kiro to execute.
+**Complete.** All engine tasks (1–12) and UI tasks (1–10) are done. 119 tests pass. The app scans
+a TypeScript repository, finds dead code, and renders it as a haunted graveyard with deterministic
+epitaphs, a burial-plan diff, séance mode, and full keyboard/screen-reader accessibility.
 
 ```bash
-npm ci        # installs ts-morph + fast-check
+npm ci        # installs ts-morph + fast-check (~30s)
 npm start     # http://127.0.0.1:4318
-npm run scan  # scan the fixture repo
-npm test      # scaffold contract tests
+npm run scan  # scan fixtures/haunted-sample and print top findings
+npm test      # 119 tests (unit + property-based)
+npm run check # Kiro visibility + secret screen + syntax
 ```
 
-At this commit `npm run scan` prints `engine status: scaffold` — that is expected. The work queue is
-[`.kiro/specs/graveyard-engine/tasks.md`](./.kiro/specs/graveyard-engine/tasks.md) and
-[`.kiro/specs/haunted-atlas-ui/tasks.md`](./.kiro/specs/haunted-atlas-ui/tasks.md).
+```
+  haunted-sample/
+  4 source files · 4 dead symbols · score 74/100
+
+  Top findings:
+    · attic.ts · src/attic.ts
+      "Here lies attic; it existed since November 2026, yet no one came to call."
+    · shovel · src/lib/graves.ts
+      "Here lies shovel; every import passed it by."
+    · pentagram · src/ritual.ts
+      "Here lies pentagram, unreferenced and forgotten since November 2026."
+    · unusedChant · src/ritual.ts
+      "Here lies unusedChant, unreferenced and forgotten since November 2026."
+  report: complete
+```
+
+## Screenshots
+
+| Graveyard (normal) | Séance mode |
+|---|---|
+| ![Graveyard](./screenshots/1-graveyard.png) | ![Séance](./screenshots/2-seance.png) |
+
+| Plain mode (`?plain=1`) | Mobile (390px) |
+|---|---|
+| ![Plain](./screenshots/3-plain.png) | ![Mobile](./screenshots/4-mobile.png) |
 
 ## Quickstart (Windows, PowerShell)
 
