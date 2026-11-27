@@ -1,0 +1,9 @@
+{
+  "name": "haunted-sample",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Fixture repo for Epitaph: small on purpose, with a known body count.",
+  "type": "module",
+  "main": "src/index.ts",
+  "license": "MIT"
+}

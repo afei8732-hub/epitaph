@@ -1,0 +1,16 @@
+{
+  "name": "Scanner contract tests",
+  "version": "1",
+  "description": "The scanner is the product's core. Every edit to the engine or its tests runs the full node:test suite, including the fast-check property tests, before Kiro moves on.",
+  "when": {
+    "type": "fileEdited",
+    "patterns": [
+      "src/scanner/**/*.mjs",
+      "test/**/*.test.mjs"
+    ]
+  },
+  "then": {
+    "type": "runCommand",
+    "command": "npm test"
+  }
+}

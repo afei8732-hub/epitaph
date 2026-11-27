@@ -1,0 +1,16 @@
+{
+  "name": "Guard .kiro visibility",
+  "version": "1",
+  "description": "Kiroween requires /.kiro to be committed and NOT gitignored. Re-check every time .gitignore changes, so a careless line cannot disqualify the entry.",
+  "when": {
+    "type": "fileEdited",
+    "patterns": [
+      ".gitignore",
+      "**/.gitignore"
+    ]
+  },
+  "then": {
+    "type": "runCommand",
+    "command": "node scripts/check-kiro-tracking.mjs"
+  }
+}

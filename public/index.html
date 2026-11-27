@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta
+      name="description"
+      content="Epitaph is a dead-code seance: it finds unreferenced exports and orphan modules, then lays them to rest. Local-first, read-only."
+    />
+    <title>Epitaph — a dead-code séance</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/styles.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#graveyard">Skip to the graveyard</a>
+
+    <header class="masthead">
+      <div class="brand">
+        <svg class="brand-mark" viewBox="0 0 32 40" aria-hidden="true" focusable="false">
+          <path d="M4 39V16a12 12 0 0 1 24 0v23" fill="none" stroke="currentColor" stroke-width="2.5" />
+          <path d="M16 6v14M10 13h12" fill="none" stroke="currentColor" stroke-width="2.5" />
+        </svg>
+        <div>
+          <h1>Epitaph</h1>
+          <p class="tagline">Every dead export deserves a proper funeral.</p>
+        </div>
+      </div>
+      <p class="status" id="status" role="status" aria-live="polite">Waking the groundskeeper…</p>
+    </header>
+
+    <main>
+      <section class="intake" aria-labelledby="intake-title">
+        <h2 id="intake-title">Open a plot</h2>
+        <p>
+          Point Epitaph at a folder inside this project. It reads your source, never edits it, and
+          returns a graveyard of code nobody visits.
+        </p>
+        <form class="intake-form" id="scan-form">
+          <label for="scan-root">Repository path</label>
+          <input id="scan-root" name="root" value="fixtures/haunted-sample" spellcheck="false" />
+          <button type="submit" id="scan-button">Hold the séance</button>
+        </form>
+        <p class="hint">
+          Scaffold build: the analysis engine is specified in
+          <code>.kiro/specs/graveyard-engine/</code> and implemented by Kiro from
+          <code>tasks.md</code>. Until then the graveyard is legitimately empty.
+        </p>
+      </section>
+
+      <section class="graveyard" id="graveyard" aria-labelledby="graveyard-title">
+        <div class="graveyard-head">
+          <h2 id="graveyard-title">The graveyard</h2>
+          <dl class="summary" id="summary">
+            <div><dt>Dead symbols</dt><dd id="stat-dead">—</dd></div>
+            <div><dt>Source files</dt><dd id="stat-files">—</dd></div>
+            <div><dt>Graveyard score</dt><dd id="stat-score">—</dd></div>
+          </dl>
+        </div>
+        <div class="plots" id="plots">
+          <article class="empty-state">
+            <svg viewBox="0 0 120 150" aria-hidden="true" focusable="false" class="empty-tomb">
+              <path d="M10 145V55a50 50 0 0 1 100 0v90" fill="none" stroke="currentColor" stroke-width="3" />
+              <path d="M60 20v45M38 43h44" fill="none" stroke="currentColor" stroke-width="3" />
+            </svg>
+            <h3>No graves have been dug</h3>
+            <p>Scan a repository to populate the yard.</p>
+          </article>
+        </div>
+        <ul class="warnings" id="warnings" aria-label="Scan warnings"></ul>
+      </section>
+    </main>
+
+    <footer>
+      <p>
+        Epitaph is read-only, local-only, and telemetry-free. It generates a burial
+        <em>plan</em>, never a deletion.
+      </p>
+      <p>MIT licensed · built with Kiro for Kiroween 2026</p>
+    </footer>
+  </body>
+</html>

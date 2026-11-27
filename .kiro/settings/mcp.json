@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "epitaph-graveyard": {
+      "command": "node",
+      "args": ["mcp/graveyard-mcp.mjs"],
+      "disabled": false,
+      "autoApprove": ["epitaph_style_guide", "epitaph_fixture_expected"],
+      "disabledTools": [],
+      "env": {
+        "EPITAPH_MCP": "1"
+      }
+    }
+  }
+}

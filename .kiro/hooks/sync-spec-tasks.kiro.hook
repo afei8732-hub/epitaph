@@ -1,0 +1,12 @@
+{
+  "name": "Sync spec tasks at agent stop",
+  "version": "1",
+  "description": "Keeps the spec honest and gives judges a readable build trail: when a Kiro agent finishes, tick the tasks it actually completed in tasks.md and append one evidence line to docs/BUILD_LOG.md. No production code changes in this hook.",
+  "when": {
+    "type": "agentStop"
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "Before stopping: (1) open .kiro/specs/graveyard-engine/tasks.md and .kiro/specs/haunted-atlas-ui/tasks.md and tick only the checkboxes for work that is actually implemented and verified; do not tick anything untested. (2) Append exactly one dated line to docs/BUILD_LOG.md in the format '- YYYY-MM-DD | <spec>/<task id> | <what changed> | <command output that proves it>'. (3) If a task could not be finished, leave it unticked and add a one-line 'Blocked:' note under it. Do not modify source files in this step."
+  }
+}

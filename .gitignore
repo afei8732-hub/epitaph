@@ -1,0 +1,34 @@
+# Dependencies
+node_modules/
+
+# Build / test output
+coverage/
+dist/
+*.tsbuildinfo
+
+# Local scan output
+reports/
+!reports/.gitkeep
+
+# Secrets — never commit real credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+
+# Editor / OS noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Logs
+*.log
+npm-debug.log*
+
+# IMPORTANT: .kiro/ is deliberately NOT ignored.
+# The Kiroween 2026 rules require the /.kiro directory (steering, specs, hooks)
+# to be committed at the repo root and visible to judges. Never add it here.

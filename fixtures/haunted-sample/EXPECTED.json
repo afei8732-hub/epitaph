@@ -1,0 +1,31 @@
+{
+  "root": "fixtures/haunted-sample",
+  "entryPoints": ["src/index.ts"],
+  "findings": [
+    {
+      "kind": "unreferenced-export",
+      "file": "src/ritual.ts",
+      "symbol": "unusedChant"
+    },
+    {
+      "kind": "unreferenced-export",
+      "file": "src/ritual.ts",
+      "symbol": "pentagram"
+    },
+    {
+      "kind": "unreferenced-export",
+      "file": "src/lib/graves.ts",
+      "symbol": "shovel"
+    },
+    {
+      "kind": "orphan-module",
+      "file": "src/attic.ts",
+      "symbol": null
+    }
+  ],
+  "notes": [
+    "raiseDead, dig, cobweb and oldPortrait are alive or belong to an orphan module;",
+    "do not double-report attic.ts exports as unreferenced-export findings.",
+    "Extra warnings are acceptable; extra findings of these four kinds are not."
+  ]
+}

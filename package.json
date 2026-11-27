@@ -1,0 +1,37 @@
+{
+  "name": "epitaph",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A dead-code seance: find unreferenced exports and orphan modules in a TS/JS repo, then lay them to rest in a haunted graveyard UI. Read-only, local-first, no telemetry.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=20.11"
+  },
+  "bin": {
+    "epitaph": "bin/epitaph.mjs"
+  },
+  "scripts": {
+    "start": "node src/server.mjs",
+    "dev": "node --watch src/server.mjs",
+    "scan": "node bin/epitaph.mjs scan fixtures/haunted-sample",
+    "test": "node --test",
+    "check:kiro": "node scripts/check-kiro-tracking.mjs",
+    "check:secrets": "node scripts/check-secrets.mjs",
+    "check": "npm run check:kiro && npm run check:secrets && node --check src/server.mjs",
+    "mcp": "node mcp/graveyard-mcp.mjs"
+  },
+  "dependencies": {
+    "ts-morph": "^24.0.0"
+  },
+  "devDependencies": {
+    "fast-check": "^3.23.2"
+  },
+  "keywords": [
+    "dead-code",
+    "static-analysis",
+    "typescript",
+    "kiro",
+    "halloween"
+  ]
+}
