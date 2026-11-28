@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="dark" />
+<title>Epitaph — a dead-code séance · Kiroween 2026</title>
+<meta name="description" content="Epitaph finds unreferenced exports and orphan modules, then lays them to rest in a haunted graveyard. Local-first, read-only. Kiroween 2026 Costume Contest entry." />
+<style>
+  :root{
+    --bg:#0b0a10; --panel:#14121c; --ink:#eee9df; --muted:#a8a2b4;
+    --moss:#8fbf7a; --ember:#d98a4a; --line:#2a2636;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink)}
+  body{
+    font:17px/1.65 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+    background:
+      radial-gradient(900px 500px at 50% -10%, #1b1730 0%, transparent 70%),
+      radial-gradient(700px 400px at 90% 110%, #16211a 0%, transparent 70%),
+      var(--bg);
+  }
+  a{color:var(--moss)}
+  a:hover{color:#b9e0a6}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+  header{padding:72px 0 40px;text-align:center}
+  .mark{width:64px;height:80px;color:var(--ink);opacity:.9}
+  h1{font-size:clamp(44px,7vw,84px);letter-spacing:.04em;margin:12px 0 0;font-weight:600}
+  .tag{color:var(--muted);font-style:italic;font-size:clamp(18px,2.4vw,24px);margin:6px 0 0}
+  .kicker{color:var(--ember);font:600 13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.18em;text-transform:uppercase}
+  .btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:28px 0 0}
+  .btn{display:inline-block;padding:11px 18px;border:1px solid var(--line);border-radius:999px;text-decoration:none;color:var(--ink);background:#16131f}
+  .btn.primary{border-color:#4f7a41;background:#1d2a19;color:#d6f0c8}
+  .note{max-width:760px;margin:26px auto 0;color:var(--muted);font-size:15px}
+  main{padding:24px 0 72px}
+  section{padding:34px 0;border-top:1px solid var(--line)}
+  h2{font-size:28px;letter-spacing:.02em;margin:0 0 10px}
+  h3{font-size:19px;margin:22px 0 6px}
+  p{margin:8px 0}
+  .muted{color:var(--muted)}
+  .grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+  figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  figure img{display:block;width:100%;height:auto}
+  figcaption{padding:10px 14px;color:var(--muted);font-size:14px}
+  .cards{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+  .card h3{margin-top:0}
+  code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  pre{background:#0e0c14;border:1px solid var(--line);border-radius:12px;padding:16px;overflow:auto;font-size:14px;color:#d8d2e6}
+  code{background:#1a1724;padding:.12em .38em;border-radius:5px;font-size:.92em}
+  ul{padding-left:1.2em}
+  li{margin:.35em 0}
+  footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--muted);font-size:14px;text-align:center}
+  .pill{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:.2em .7em;font:600 12px/1.6 ui-monospace,monospace;color:var(--muted);margin:0 6px 6px 0}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <svg class="mark" viewBox="0 0 64 80" aria-hidden="true">
+    <path d="M8 78V32a24 24 0 0 1 48 0v46" fill="none" stroke="currentColor" stroke-width="3"/>
+    <path d="M32 10v28M18 24h28" fill="none" stroke="currentColor" stroke-width="3"/>
+  </svg>
+  <p class="kicker">Kiroween 2026 · Costume Contest</p>
+  <h1>Epitaph</h1>
+  <p class="tag">Every dead export deserves a proper funeral.</p>
+  <div class="btns">
+    <a class="btn primary" href="https://github.com/afei8732-hub/epitaph">Source on GitHub</a>
+    <a class="btn" id="video-link" href="https://github.com/afei8732-hub/epitaph#readme">Watch the 2-minute demo</a>
+  </div>
+  <p class="note"><strong>This page is a static overview.</strong> Epitaph is local-first by design:
+    the scanner is a Node server bound to <code>127.0.0.1</code>, with no accounts, no telemetry and no
+    runtime network calls. Run it in one command; the demo video shows it end to end.</p>
+</header>
+
+<main class="wrap">
+  <section>
+    <h2>What it does</h2>
+    <p>Epitaph scans a JavaScript/TypeScript repository, builds a real module graph with the TypeScript
+      compiler API, and finds exports nobody imports plus modules nobody reaches. Each finding becomes a
+      tombstone with a cause of death, a confidence, git age, and a deterministic epitaph.</p>
+    <div class="cards">
+      <div class="card"><h3>Evidence, not guesses</h3><p>Entry points, imports and reachability from
+        <code>ts-morph</code>. Type-only imports count as usage; opaque re-exports are marked uncertain.
+        No regex heuristics.</p></div>
+      <div class="card"><h3>A place, not a list</h3><p>Filter by kind, confidence or name. Séance mode
+        lights the graves. <code>?plain=1</code> removes every atmospheric layer and leaves a plain,
+        keyboard-accessible tool.</p></div>
+      <div class="card"><h3>Read-only by construction</h3><p>“Prepare burial” returns a unified diff.
+        You review it, download it, and <code>git apply</code> it yourself. Epitaph never deletes or
+        rewrites your code.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Screens</h2>
+    <div class="grid">
+      <figure><img src="screenshots/1-graveyard.png" alt="Epitaph graveyard: tombstones grouped by file"><figcaption>The graveyard — one tombstone per dead symbol</figcaption></figure>
+      <figure><img src="screenshots/2-seance.png" alt="Séance mode: candlelight dims the living chrome"><figcaption>Séance mode — atmosphere that encodes the data model</figcaption></figure>
+      <figure><img src="screenshots/3-plain.png" alt="Plain mode with ?plain=1"><figcaption><code>?plain=1</code> — same tool, no atmosphere</figcaption></figure>
+      <figure><img src="screenshots/4-mobile.png" alt="Responsive mobile layout"><figcaption>Responsive down to 390 px</figcaption></figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>Run it locally (60 seconds)</h2>
+    <pre>git clone https://github.com/afei8732-hub/epitaph.git
+cd epitaph
+npm ci
+npm start          # http://127.0.0.1:4318</pre>
+    <p>In the page, scan <code>fixtures/haunted-sample</code> — a tiny TypeScript repo with a known
+      body count (<code>fixtures/haunted-sample/EXPECTED.json</code>). Or use the CLI:</p>
+    <pre>node bin/epitaph.mjs scan fixtures/haunted-sample</pre>
+    <p class="muted">No login, no API key, no network access after <code>npm ci</code>. Node ≥ 20.11.</p>
+  </section>
+
+  <section>
+    <h2>Built with Kiro</h2>
+    <p>The whole build ran through Kiro. The repository keeps the working artefacts at the root, in
+      <a href="https://github.com/afei8732-hub/epitaph/tree/main/.kiro"><code>.kiro/</code></a>:</p>
+    <ul>
+      <li><strong>Two specs</strong> — <code>graveyard-engine</code> and <code>haunted-atlas-ui</code>,
+        each with EARS requirements, a design document, and a numbered task list.</li>
+      <li><strong>Three steering docs</strong> — product voice, technical stack, file boundaries.</li>
+      <li><strong>Four hooks</strong> — Kiro visibility, spec-task sync, secret screen, scanner contract tests.</li>
+      <li><strong>One MCP server</strong> — <code>mcp/graveyard-mcp.mjs</code>, letting the agent query
+        the scanner, fixture ground truth, and epitaph style mid-task.</li>
+    </ul>
+    <p><span class="pill">119 tests</span><span class="pill">Node.js</span><span class="pill">TypeScript compiler API</span><span class="pill">fast-check</span><span class="pill">MIT</span></p>
+  </section>
+</main>
+
+<footer class="wrap">
+  <p>Epitaph · Kiroween 2026 · MIT licensed ·
+    <a href="https://github.com/afei8732-hub/epitaph">github.com/afei8732-hub/epitaph</a></p>
+  <p class="muted">Local-only. Read-only. No accounts. No telemetry.</p>
+</footer>
+</body>
+</html>

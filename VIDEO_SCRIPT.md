@@ -1,8 +1,11 @@
-# Demo video script — Epitaph (target 2:50, hard cap 3:00)
+# Demo video script — Epitaph (final cut 2:01, hard cap 3:00)
 
-**Format:** screen recording (Windows, 1080p, 16:9) + voice-over. No music, or an original ambient
-tone you composed — no licensed tracks. Burn in captions for accessibility. Show the real app; no
-mockups.
+**Format:** real Chromium screen recording (1920×1080, 30 fps) + English voice-over
+(edge-tts `en-US-GuyNeural`). No music, no licensed tracks. Burned-in captions for accessibility.
+Show the real app; no mockups. The recorded platform is Linux/Chromium; the app itself is a
+local Node server and is platform-neutral.
+
+**Final cut:** `demo.mp4` — 121.2 s, H.264 1080p30 + AAC mono, burned-in captions.
 
 **Before recording:** `npm ci && npm start`, fixture scanned once, browser zoom 100%,
 `http://127.0.0.1:4318` in a clean window, terminal font ≥ 16px, notifications off, no personal
