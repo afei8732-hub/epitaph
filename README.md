@@ -63,7 +63,7 @@ npm run check # Kiro visibility + secret screen + syntax
 ## Quickstart (Windows, PowerShell)
 
 ```powershell
-git clone <repo-url> epitaph
+git clone https://github.com/afei8732-hub/epitaph.git epitaph
 cd epitaph
 npm ci
 npm start

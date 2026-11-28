@@ -1,8 +1,7 @@
 # Devpost submission — working draft
 
-> **Human-only actions:** registering on Devpost, creating the public repo, uploading the video,
-> and pressing “Submit” are deliberately **not** automated by this repository. Fill the `<>`
-> placeholders, verify every claim, then submit before **Dec 4, 2026, 2:00 pm PT**.
+> Submitted to Kiroween 2026 on 2026-11-28 (before the **Dec 4, 2026, 2:00 pm PT** deadline).
+> Links below are the live ones; the app itself runs locally by design.
 
 ## Form fields
 
@@ -12,16 +11,16 @@
 | Tagline (≤ 120 chars) | A dead-code séance: it finds the code nobody visits and gives every dead export a proper funeral. |
 | Category | **Costume Contest** |
 | Bonus categories | **Best Demo** (automatic — no extra step). Optional: Bonus Blog, Social Blitz — only if the human actually publishes during the Submission Period. |
-| GitHub repo (public) | `<https://github.com/lou/epitaph>` — must show the MIT license in the About panel |
-| Demo / app URL | `http://127.0.0.1:4318` after `npm ci && npm start` (runs locally; no public host by design) |
-| Video | `<YouTube URL>` — public, **< 3:00**, recorded on Windows |
+| GitHub repo (public) | <https://github.com/afei8732-hub/epitaph> — MIT license visible in the About panel |
+| Demo / app URL | <https://afei8732-hub.github.io/epitaph/> (static overview + screenshots) · full app: `npm ci && npm start` → `http://127.0.0.1:4318` (local by design) |
+| Video | `<YouTube URL>` — public, **< 3:00**, real Chromium screen recording with English narration |
 | Built with | Node.js, TypeScript compiler API (ts-morph), fast-check, vanilla ES modules, CSS, Kiro |
 | Team | lou (solo) |
 
 **Judges: how to run it in 60 seconds**
 
 ```powershell
-git clone <repo-url>; cd epitaph
+git clone https://github.com/afei8732-hub/epitaph.git; cd epitaph
 npm ci
 npm start          # opens http://127.0.0.1:4318
 # in the UI, scan: fixtures/haunted-sample
