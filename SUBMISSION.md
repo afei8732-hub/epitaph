@@ -13,7 +13,7 @@
 | Bonus categories | **Best Demo** (automatic — no extra step). Optional: Bonus Blog, Social Blitz — only if the human actually publishes during the Submission Period. |
 | GitHub repo (public) | <https://github.com/afei8732-hub/epitaph> — MIT license visible in the About panel |
 | Demo / app URL | <https://afei8732-hub.github.io/epitaph/> (static overview + screenshots) · full app: `npm ci && npm start` → `http://127.0.0.1:4318` (local by design) |
-| Video | `<YouTube URL>` — public, **2:01**, real Chromium screen recording with English narration + captions |
+| Video | <https://youtu.be/WbWVCQZSUbk> — public, **2:02**, real Chromium screen recording with English narration + captions |
 | Built with | Node.js, TypeScript compiler API (ts-morph), fast-check, vanilla ES modules, CSS, Kiro |
 | Team | lou (solo) |
 

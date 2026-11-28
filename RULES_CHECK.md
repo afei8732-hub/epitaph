@@ -48,7 +48,7 @@ Official rules always win over this checklist.
 
 - [x] Replace placeholder repo links in `README.md`, `SUBMISSION.md`, About panel.
 - [x] Re-record silent 49 s `demo.mp4` with narration (< 3:00).
-- [ ] Upload video to YouTube as **Public**; put URL in `SUBMISSION.md` + Devpost.
+- [x] Upload video to YouTube as **Public**: <https://youtu.be/WbWVCQZSUbk>.
 - [ ] Create GitHub Pages landing page (public demo URL) and add to Devpost.
 - [ ] Devpost: join Kiroween, create project, fill "How Kiro was used", submit.
 - [ ] Final credential-prefix grep (see publishing runbook) before every push.
