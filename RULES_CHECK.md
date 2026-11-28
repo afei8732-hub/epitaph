@@ -51,4 +51,4 @@ Official rules always win over this checklist.
 - [ ] Upload video to YouTube as **Public**; put URL in `SUBMISSION.md` + Devpost.
 - [ ] Create GitHub Pages landing page (public demo URL) and add to Devpost.
 - [ ] Devpost: join Kiroween, create project, fill "How Kiro was used", submit.
-- [ ] Final secret screen (`git grep -nE "sk-|ATATT|ghp_|BEGIN .*PRIVATE"`) before every push.
+- [ ] Final credential-prefix grep (see publishing runbook) before every push.

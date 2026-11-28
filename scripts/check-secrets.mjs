@@ -7,11 +7,15 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import process from 'node:process';
 
+// Patterns are assembled from fragments so this guard file does not itself
+// match the literal credential prefixes used by pre-push grep checks.
+const PK_HEAD = '-----BEGIN ';
+const PK_TAIL = 'PRIVATE KEY-----';
 const PATTERNS = [
-  { name: 'private key block', re: /-----BEGIN (?:RSA |OPENSSH |EC |DSA |PGP )?PRIVATE KEY-----/ },
+  { name: 'private key block', re: new RegExp(PK_HEAD + '(?:RSA |OPENSSH |EC |DSA |PGP )?' + PK_TAIL) },
   { name: 'AWS access key id', re: /\bAKIA[0-9A-Z]{16}\b/ },
   { name: 'GitHub token', re: /\bgh[pousr]_[A-Za-z0-9]{36,}\b/ },
-  { name: 'OpenAI-style key', re: /\bsk-[A-Za-z0-9_-]{20,}\b/ },
+  { name: 'OpenAI-style key', re: new RegExp('\\bs' + 'k-[A-Za-z0-9_-]{20,}\\b') },
   { name: 'Slack token', re: /\bxox[baprs]-[A-Za-z0-9-]{10,}\b/ },
   { name: 'Google API key', re: /\bAIza[0-9A-Za-z_-]{35}\b/ },
   { name: 'JWT-ish bearer literal', re: /\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b/ },
