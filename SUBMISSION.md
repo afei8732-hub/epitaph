@@ -1,7 +1,9 @@
 # Devpost submission — working draft
 
-> Submitted to Kiroween 2026 on 2026-11-28 (before the **Dec 4, 2026, 2:00 pm PT** deadline).
-> Links below are the live ones; the app itself runs locally by design.
+> **Submitted to Kiroween 2026 on 2026-11-28** (before the **Dec 4, 2026, 2:00 pm PT** deadline).
+> Devpost entry: <https://devpost.com/software/epitaph-uy8o0b> · Category: **Costume Contest** ·
+> Video: <https://youtu.be/WbWVCQZSUbk> (public, 2:02). Links below are the live ones; the app
+> itself runs locally by design.
 
 ## Form fields
 

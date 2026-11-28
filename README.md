@@ -7,7 +7,7 @@ anything changes.
 
 Local-only. Read-only. No accounts, no telemetry, no LLM calls at runtime.
 
-▶ **[Watch the 2-minute demo](https://youtu.be/WbWVCQZSUbk)** · **[Static overview](https://afei8732-hub.github.io/epitaph/)**
+▶ **[Watch the 2-minute demo](https://youtu.be/WbWVCQZSUbk)** · **[Static overview](https://afei8732-hub.github.io/epitaph/)** · **[Devpost entry](https://devpost.com/software/epitaph-uy8o0b)**
 
 > Built for **Kiroween 2026** (Category: **Costume Contest**) with Kiro: specs, steering, hooks and
 > an MCP server live in [`.kiro/`](./.kiro). See [`SUBMISSION.md`](./SUBMISSION.md) for how.

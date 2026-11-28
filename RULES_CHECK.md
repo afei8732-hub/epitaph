@@ -50,5 +50,7 @@ Official rules always win over this checklist.
 - [x] Re-record silent 49 s `demo.mp4` with narration (< 3:00).
 - [x] Upload video to YouTube as **Public**: <https://youtu.be/WbWVCQZSUbk>.
 - [ ] Create GitHub Pages landing page (public demo URL) and add to Devpost.
-- [ ] Devpost: join Kiroween, create project, fill "How Kiro was used", submit.
+- [x] Devpost: joined Kiroween, created project, filled "How Kiro was used", **submitted**
+      2026-11-28: <https://devpost.com/software/epitaph-uy8o0b> (Category: Costume Contest,
+      Country: China, Individual).
 - [ ] Final credential-prefix grep (see publishing runbook) before every push.
